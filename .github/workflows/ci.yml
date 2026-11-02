@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Regenerates the OpenAPI spec and client, then formats, lints and type-checks.
+      - run: pnpm run check
+
+      - name: Committed API artifacts are up to date
+        run: |
+          if ! git diff --exit-code -- openapi src/react-app/shared/api/generated; then
+            echo "::error::Run 'pnpm run api:generate' and commit the result."
+            exit 1
+          fi
+
+      - run: pnpm run test:coverage
+
+      - run: pnpm run check:deploy
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - run: pnpm run test:smoke
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          if-no-files-found: ignore

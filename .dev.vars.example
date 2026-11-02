@@ -1,0 +1,4 @@
+# Copy to .dev.vars (git-ignored) for local secrets and variable overrides.
+# Declare each secret in cloudflare.config.ts with bindings.secret().
+# API_TOKEN=local-development-token
+DEFAULT_NAME=Local

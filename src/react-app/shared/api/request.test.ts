@@ -11,9 +11,12 @@ describe("API transport", () => {
     };
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(Response.json(body, { status: 400 }))
+      vi.fn<typeof fetch>().mockResolvedValue(
+        Response.json(body, {
+          headers: { "X-Request-Id": "request-1" },
+          status: 400,
+        })
+      )
     );
     const result = await request("/api/").catch((error: unknown) => error);
     expect(result).toBeInstanceOf(ApiError);
@@ -22,6 +25,7 @@ describe("API transport", () => {
       code: body.code,
       details: body.details,
       message: body.message,
+      requestId: "request-1",
       status: 400,
     });
   });

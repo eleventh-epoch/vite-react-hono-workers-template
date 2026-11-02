@@ -9,11 +9,11 @@
   "scripts": {
     "api:generate": "node scripts/generate-openapi.ts && orval",
     "build": "pnpm run api:generate && pnpm run cf-typegen && tsc -b && vp build",
-    "cf-typegen": "cf workers types",
+    "cf-typegen": "cf workers types && node scripts/fix-worker-types.ts",
     "check:deploy": "pnpm run build && cf deploy --dry-run --prebuilt",
     "check": "pnpm run api:generate && pnpm run cf-typegen && vp check",
     "deploy": "pnpm run build && cf deploy --prebuilt",
-    "dev": "pnpm run api:generate && cf dev",
+    "dev": "pnpm run api:generate && pnpm run cf-typegen && cf dev",
     "fmt:check": "vp fmt --check",
     "fmt": "vp fmt",
     "lint:fix": "vp lint --fix",

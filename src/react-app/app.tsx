@@ -1,9 +1,12 @@
 import { ErrorBoundary } from "./app/error-boundary";
+import { AppProviders } from "./app/providers";
 import { AppRoutes } from "./app/routes";
 
 const App = () => (
   <ErrorBoundary>
-    <AppRoutes />
+    <AppProviders>
+      <AppRoutes />
+    </AppProviders>
   </ErrorBoundary>
 );
 

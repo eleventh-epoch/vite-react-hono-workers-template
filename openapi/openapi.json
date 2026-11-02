@@ -19,46 +19,13 @@
         ],
         "additionalProperties": false
       },
-      "__schema0": {
-        "anyOf": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "type": "boolean"
-          },
-          {
-            "type": "null"
-          },
-          {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/__schema0"
-            }
-          },
-          {
-            "type": "object",
-            "propertyNames": {
-              "type": "string"
-            },
-            "additionalProperties": {
-              "$ref": "#/components/schemas/__schema0"
-            }
-          }
-        ]
-      },
       "ApiError": {
         "type": "object",
         "properties": {
           "code": {
             "type": "string"
           },
-          "details": {
-            "$ref": "#/components/schemas/__schema0"
-          },
+          "details": {},
           "message": {
             "type": "string"
           }
@@ -68,11 +35,36 @@
           "message"
         ],
         "additionalProperties": false
+      },
+      "GreetingMessage": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "CreateGreetingBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name"
+        ]
       }
     }
   },
   "paths": {
-    "/api/": {
+    "/api/greeting": {
       "get": {
         "operationId": "getGreeting",
         "responses": {
@@ -84,7 +76,7 @@
                 }
               }
             },
-            "description": "The configured greeting"
+            "description": "The requested or configured name"
           },
           "400": {
             "content": {
@@ -107,7 +99,7 @@
             "description": "Unexpected server error"
           }
         },
-        "summary": "Get the greeting",
+        "summary": "Get the greeting name",
         "tags": [
           "greeting"
         ],
@@ -122,6 +114,55 @@
             }
           }
         ]
+      },
+      "post": {
+        "operationId": "createGreeting",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GreetingMessage"
+                }
+              }
+            },
+            "description": "A greeting for the submitted name"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Invalid request inputs"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unexpected server error"
+          }
+        },
+        "summary": "Greet a name",
+        "tags": [
+          "greeting"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGreetingBody"
+              }
+            }
+          }
+        }
       }
     }
   }

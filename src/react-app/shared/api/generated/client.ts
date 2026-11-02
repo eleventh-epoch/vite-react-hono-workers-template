@@ -11,17 +11,33 @@ import type {
   SWRConfiguration
 } from 'swr';
 
+import useSWRMutation from 'swr/mutation';
+import type {
+  SWRMutationConfiguration
+} from 'swr/mutation';
+
 import { request } from '../request';
+import type { ErrorType } from '../request';
 export interface Greeting {
   name: string;
 }
 
-export type _Schema0 = string | number | boolean | null | (_Schema0 | null)[] | {[key: string]: _Schema0 | null};
-
 export interface ApiError {
   code: string;
-  details?: _Schema0 | null;
+  details?: unknown;
   message: string;
+}
+
+export interface GreetingMessage {
+  message: string;
+}
+
+export interface CreateGreetingBody {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  name: string;
 }
 
 export type GetGreetingParams = {
@@ -48,11 +64,11 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/api/?${stringifiedParams}` : `/api/`
+  return stringifiedParams.length > 0 ? `/api/greeting?${stringifiedParams}` : `/api/greeting`
 }
 
 /**
- * @summary Get the greeting
+ * @summary Get the greeting name
  */
 export const getGreeting = async (params?: GetGreetingParams, options?: Parameters<typeof request>[1]): Promise<Greeting> => {
 
@@ -68,14 +84,14 @@ export const getGreeting = async (params?: GetGreetingParams, options?: Paramete
 
 
 
-export const getGetGreetingKey = (params?: GetGreetingParams,) => [`/api/`, ...(params ? [params]: [])] as const;
+export const getGetGreetingKey = (params?: GetGreetingParams,) => [`/api/greeting`, ...(params ? [params]: [])] as const;
 
 export type GetGreetingQueryResult = NonNullable<Awaited<ReturnType<typeof getGreeting>>>
 
 /**
- * @summary Get the greeting
+ * @summary Get the greeting name
  */
-export const useGetGreeting = <TError = ApiError>(
+export const useGetGreeting = <TError = ErrorType<ApiError>>(
   params?: GetGreetingParams, options?: { swr?:SWRConfiguration<Awaited<ReturnType<typeof getGreeting>>, TError> & { swrKey?: Key, enabled?: boolean }, request?: SecondParameter<typeof request> }
 ) => {
   const {swr: swrOptions, request: requestOptions} = options ?? {}
@@ -85,6 +101,74 @@ export const useGetGreeting = <TError = ApiError>(
   const swrFn = () => getGreeting(params, requestOptions)
 
   const query = useSwr<Awaited<ReturnType<typeof swrFn>>, TError>(swrKey, swrFn, swrOptions)
+
+  return {
+    swrKey,
+    ...query
+  }
+}
+
+export const getCreateGreetingUrl = () => {
+
+
+
+
+  return `/api/greeting`
+}
+
+/**
+ * @summary Greet a name
+ */
+export const createGreeting = async (createGreetingBody: CreateGreetingBody, options?: Parameters<typeof request>[1]): Promise<GreetingMessage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return request<GreetingMessage>(getCreateGreetingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(createGreetingBody)
+  }
+);}
+
+
+
+
+export const getCreateGreetingMutationFetcher = ( options?: SecondParameter<typeof request>) => {
+  return (_: Key, { arg }: { arg: CreateGreetingBody }) => {
+    return createGreeting(arg, options);
+  }
+}
+export const getCreateGreetingMutationKey = () => [`/api/greeting`] as const;
+
+export type CreateGreetingMutationResult = NonNullable<Awaited<ReturnType<typeof createGreeting>>>
+
+/**
+ * @summary Greet a name
+ */
+export const useCreateGreeting = <TError = ErrorType<ApiError>>(
+   options?: { swr?:SWRMutationConfiguration<Awaited<ReturnType<typeof createGreeting>>, TError, Key, CreateGreetingBody, Awaited<ReturnType<typeof createGreeting>>> & { swrKey?: string }, request?: SecondParameter<typeof request>}
+) => {
+
+  const {swr: swrOptions, request: requestOptions} = options ?? {}
+
+  const swrKey = swrOptions?.swrKey ?? getCreateGreetingMutationKey();
+  const swrFn = getCreateGreetingMutationFetcher(requestOptions);
+
+  const query = useSWRMutation(swrKey, swrFn, swrOptions)
 
   return {
     swrKey,

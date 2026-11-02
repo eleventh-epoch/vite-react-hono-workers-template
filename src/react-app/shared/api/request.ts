@@ -1,10 +1,10 @@
-import type { ApiError as ApiErrorBody } from "./generated/client";
-
 export class ApiError extends Error {
   readonly status: number;
   readonly body: unknown;
   readonly code?: string;
-  readonly details?: ApiErrorBody["details"];
+  readonly details?: unknown;
+  /** The Worker's `X-Request-Id`, for matching a failure to its logs. */
+  readonly requestId?: string;
 
   constructor(response: Response, body: unknown) {
     const structured =
@@ -27,11 +27,17 @@ export class ApiError extends Error {
       this.code = structured.code;
     }
     if (structured && "details" in structured) {
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Details are retained from the server at the transport boundary.
-      this.details = structured.details as ApiErrorBody["details"];
+      this.details = structured.details;
     }
+    this.requestId = response.headers.get("X-Request-Id") ?? undefined;
   }
 }
+
+/**
+ * Error type Orval uses for generated hooks: every failed request rejects with
+ * an `ApiError`, whose `code`, `message` and `details` follow the API contract.
+ */
+export type ErrorType<_Body> = ApiError;
 
 /** Shared transport used exclusively by Orval-generated clients. */
 export const request = async <T>(

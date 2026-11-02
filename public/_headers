@@ -1,0 +1,11 @@
+# Headers for static assets. API responses get theirs from Hono middleware.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Vite fingerprints built assets, so they can be cached indefinitely.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,50 @@
+.about {
+  max-width: 44rem;
+}
+
+.about > section {
+  margin-top: var(--space-8);
+}
+
+.about__lead {
+  font-size: 1.125rem;
+}
+
+.about__stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-4);
+}
+
+.about__stack > div {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.about__stack dt {
+  font-weight: 600;
+}
+
+.about__stack dd {
+  margin: var(--space-1) 0 0;
+  font-size: 0.9375rem;
+}
+
+.about__commands {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.about__commands td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.about__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
