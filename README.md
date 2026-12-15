@@ -155,3 +155,7 @@ pnpm run test:smoke
 ```
 
 `/api` and `/api/*` are routed to the Worker before static assets, so API navigations get JSON rather than the SPA shell ([SPA routing](https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#advanced-routing-control)).
+
+## CI runners
+
+Set the GitHub Actions repository variable `USE_SELF_HOSTED_RUNNERS` to `true` to run CI on a trusted runner with Playwright's Chromium dependencies installed or permission to install them. The runner must have the `self-hosted`, `linux`, and `x64` labels. Self-hosted jobs skip remote pnpm cache restores and saves. Leave the variable unset or set it to `false` to use GitHub-hosted `ubuntu-latest` with pnpm caching. Fork pull requests and Dependabot runs stay on GitHub-hosted runners. Use isolated, ephemeral runners for pull requests.
